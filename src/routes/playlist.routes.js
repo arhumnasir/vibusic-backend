@@ -1,0 +1,2 @@
+const r=require('express').Router(),c=require('../controllers/playlist.controller'),a=require('../utils/asyncHandler'),auth=require('../middleware/auth.middleware');
+r.use(auth);r.post('/',a(c.create));r.get('/',a(c.list));r.get('/:playlistId',a(c.get));r.patch('/:playlistId',a(c.update));r.delete('/:playlistId',a(c.remove));r.post('/:playlistId/songs',a(c.addSong));r.delete('/:playlistId/songs/:songId',a(c.removeSong));r.patch('/:playlistId/reorder',a(c.reorder));module.exports=r;

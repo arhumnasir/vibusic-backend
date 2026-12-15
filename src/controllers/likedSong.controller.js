@@ -1,0 +1,5 @@
+const Liked=require('../models/LikedSong'); const {ok}=require('../utils/apiResponse');
+exports.add=async(req,res)=>{const d={user:req.user.id,songId:req.params.songId,title:req.body.title,artist:req.body.artist,image:req.body.image,duration:req.body.duration};const song=await Liked.findOneAndUpdate({user:req.user.id,songId:req.params.songId},{$set:d}, {upsert:true,new:true,setDefaultsOnInsert:true});ok(res,{song},'Song liked.',201);};
+exports.remove=async(req,res)=>{await Liked.deleteOne({user:req.user.id,songId:req.params.songId});ok(res,{},'Song unliked.');};
+exports.list=async(req,res)=>{const page=Math.max(1,Number(req.query.page)||1),limit=Math.min(100,Number(req.query.limit)||50);const [songs,total]=await Promise.all([Liked.find({user:req.user.id}).sort({createdAt:-1}).skip((page-1)*limit).limit(limit),Liked.countDocuments({user:req.user.id})]);ok(res,{songs},'Liked songs retrieved.',200,{page,limit,total,pages:Math.ceil(total/limit)});};
+exports.check=async(req,res)=>{const liked=!!(await Liked.exists({user:req.user.id,songId:req.params.songId}));ok(res,{songId:req.params.songId,liked});};

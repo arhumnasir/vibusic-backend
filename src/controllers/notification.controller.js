@@ -1,0 +1,6 @@
+const Notification=require('../models/Notification'); const AppError=require('../utils/AppError'); const {ok}=require('../utils/apiResponse');
+exports.list=async(req,res)=>{const page=Math.max(1,Number(req.query.page)||1),limit=Math.min(100,Number(req.query.limit)||30);const [notifications,total]=await Promise.all([Notification.find({user:req.user.id}).sort({createdAt:-1}).skip((page-1)*limit).limit(limit),Notification.countDocuments({user:req.user.id})]);ok(res,{notifications},'Notifications retrieved.',200,{page,limit,total,pages:Math.ceil(total/limit)});};
+exports.count=async(req,res)=>ok(res,{count:await Notification.countDocuments({user:req.user.id,readAt:null})});
+exports.read=async(req,res)=>{const n=await Notification.findOneAndUpdate({_id:req.params.notificationId,user:req.user.id},{$set:{readAt:new Date()}},{new:true});if(!n)throw new AppError('Notification not found.',404);ok(res,{notification:n},'Notification marked as read.');};
+exports.readAll=async(req,res)=>{await Notification.updateMany({user:req.user.id,readAt:null},{$set:{readAt:new Date()}});ok(res,{},'All notifications marked as read.');};
+exports.remove=async(req,res)=>{const n=await Notification.findOneAndDelete({_id:req.params.notificationId,user:req.user.id});if(!n)throw new AppError('Notification not found.',404);ok(res,{},'Notification deleted.');};

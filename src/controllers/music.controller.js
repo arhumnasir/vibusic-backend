@@ -1,0 +1,18 @@
+const music=require('../services/music.service'); const saavn=require('../services/jiosaavn.service'); const {ok}=require('../utils/apiResponse');
+exports.search=async(req,res)=>{ const type=req.query.type||'songs', page=Math.max(0,Number(req.query.page)||0),limit=Math.min(50,Math.max(1,Number(req.query.limit)||20)); const results=await music.search(type,req.query.query,page,limit); ok(res,{type,results},'Search completed.',200,{page,limit,count:results.length}); };
+exports.searchSongs=async(req,res)=>{const page=Math.max(0,Number(req.query.page)||0),limit=Math.min(100,Number(req.query.limit)||20);const songs=await saavn.searchSongs(req.query.query,page,limit);ok(res,{songs},'Songs found.',200,{page,limit,count:songs.length});};
+exports.searchArtists=async(req,res)=>{const results=await music.search('artists',req.query.query,Number(req.query.page)||0,Math.min(50,Number(req.query.limit)||20));ok(res,{artists:results});};
+exports.searchAlbums=async(req,res)=>{const results=await music.search('albums',req.query.query,Number(req.query.page)||0,Math.min(50,Number(req.query.limit)||20));ok(res,{albums:results});};
+exports.searchPlaylists=async(req,res)=>{const results=await music.search('playlists',req.query.query,Number(req.query.page)||0,Math.min(50,Number(req.query.limit)||20));ok(res,{playlists:results});};
+exports.song=async(req,res)=>ok(res,{song:await saavn.song(req.params.songId)});
+exports.suggestions=async(req,res)=>ok(res,{songs:await saavn.suggestions(req.params.songId,Math.min(50,Number(req.query.limit)||10))});
+exports.stream=async(req,res)=>ok(res,await music.stream(req.params.songId),'Playback sources retrieved.');
+exports.trending=async(req,res)=>ok(res,{songs:await music.browse('trending',Number(req.query.page)||0,Math.min(60,Number(req.query.limit)||30))});
+exports.newReleases=async(req,res)=>ok(res,{songs:await music.browse('newReleases',Number(req.query.page)||0,Math.min(60,Number(req.query.limit)||30))});
+exports.discover=async(req,res)=>ok(res,{songs:await music.browse('discover',Number(req.query.page)||0,Math.min(60,Number(req.query.limit)||30))});
+exports.featured=async(req,res)=>ok(res,{songs:await music.browse('featured',Number(req.query.page)||0,Math.min(60,Number(req.query.limit)||30))});
+exports.moods=async(req,res)=>ok(res,{moods:['chill','workout','party','focus','happy']});
+exports.mood=async(req,res)=>ok(res,{mood:req.params.mood,songs:await music.browse('moods',Number(req.query.page)||0,Math.min(60,Number(req.query.limit)||30),req.params.mood)});
+exports.artist=async(req,res)=>ok(res,{artist:await music.artist(req.params.artistId)});
+exports.album=async(req,res)=>ok(res,{album:await music.album(req.params.albumId)});
+exports.playlist=async(req,res)=>ok(res,{playlist:await music.playlist(req.params.playlistId)});

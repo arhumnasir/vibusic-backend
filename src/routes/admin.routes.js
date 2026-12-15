@@ -1,0 +1,12 @@
+const r=require('express').Router(),c=require('../controllers/admin.controller'),a=require('../utils/asyncHandler'),auth=require('../middleware/auth.middleware'),admin=require('../middleware/admin.middleware');
+r.use(auth,admin);
+r.post('/uploads/media',a(require('../controllers/mediaUpload.controller').upload));
+r.get('/stats',a(c.stats));r.get('/overview',a(c.stats));r.get('/activity',a(c.activity));
+r.get('/subscriptions',a(c.subscriptions));r.get('/users',a(require('../controllers/user.controller').listUsers));
+r.patch('/users/:id',a(c.updateUser));r.post('/users/:id/assign-plan',a(c.assignPlan));
+r.get('/playlists',a(c.playlists));r.get('/payments',a(c.payments));
+r.get('/plans',a(c.plans));r.post('/plans',a(c.createPlan));r.patch('/plans/:id',a(c.updatePlan));r.delete('/plans/:id',a(c.deletePlan));
+r.get('/ads',a(c.ads));r.post('/ads',a(c.createAd));r.patch('/ads/:id',a(c.updateAd));r.delete('/ads/:id',a(c.deleteAd));
+r.get('/notifications',a(c.notifications));r.post('/notifications',a(c.broadcast));
+r.get('/analytics',a(c.analytics));r.get('/admins',a(c.admins));
+module.exports=r;

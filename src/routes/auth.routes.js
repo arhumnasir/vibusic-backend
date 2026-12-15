@@ -1,0 +1,10 @@
+const r=require('express').Router();const c=require('../controllers/auth.controller');const auth=require('../middleware/auth.middleware');const limit=require('../middleware/rateLimit.middleware');const v=require('../validators');const validate=require('../middleware/validate.middleware');const asyncH=require('../utils/asyncHandler');
+r.post('/register',limit.authLimiter,v.register,validate,asyncH(c.register));
+r.post('/login',limit.authLimiter,v.login,validate,asyncH(c.login));
+r.post('/refresh',limit.authLimiter,asyncH(c.refresh));
+r.post('/forgot-password',limit.authLimiter,v.forgot,validate,asyncH(c.forgotPassword));
+r.post('/reset-password',limit.authLimiter,v.reset,validate,asyncH(c.resetPassword));
+r.post('/verify-email',limit.authLimiter,asyncH(c.verifyEmail));
+r.post('/resend-verification',auth,limit.authLimiter,asyncH(c.resendVerification));
+r.post('/logout',auth,asyncH(c.logout));r.get('/me',auth,asyncH(c.me));r.patch('/change-password',auth,asyncH(c.changePassword));
+module.exports=r;

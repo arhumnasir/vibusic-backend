@@ -1,0 +1,4 @@
+const Download=require('../models/Download'); const {ok}=require('../utils/apiResponse');
+exports.register=async(req,res)=>{const d=await Download.findOneAndUpdate({user:req.user.id,songId:req.body.songId},{$set:{user:req.user.id,songId:req.body.songId,title:req.body.title,artist:req.body.artist,image:req.body.image,duration:req.body.duration,localStored:!!req.body.localStored,sizeBytes:req.body.sizeBytes,storage:'indexeddb'}},{upsert:true,new:true,runValidators:true});ok(res,{download:d},'Download metadata registered. This record does not contain audio bytes; audio must be stored in the client IndexedDB.',201);};
+exports.list=async(req,res)=>{const downloads=await Download.find({user:req.user.id}).sort({savedAt:-1});ok(res,{downloads});};
+exports.remove=async(req,res)=>{await Download.deleteOne({user:req.user.id,songId:req.params.songId});ok(res,{},'Download metadata removed. Remove the audio blob from client IndexedDB separately.');};
