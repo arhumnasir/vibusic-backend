@@ -6,6 +6,16 @@ app.disable('x-powered-by');app.use(helmet({crossOriginResourcePolicy:{policy:'c
 app.use(compression());app.use('/uploads',express.static(path.join(process.cwd(),'uploads'),{fallthrough:false,maxAge:'1d'}));app.use(express.json({limit:'70mb'}));app.use(express.urlencoded({extended:false,limit:'1mb'}));app.use(cookieParser());app.use(mongoSanitize());app.use(hpp());
 if(process.env.NODE_ENV!=='test')app.use(morgan('combined'));
 app.get('/health',(req,res)=>res.json({success:true,message:'Vibusic API is healthy',data:{service:'vibusic-backend',timestamp:new Date().toISOString()}}));
+// Root route - Vercel deployment health check
+app.get('/', (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Vibusic Backend API is running successfully!',
+    version: '1.0.0',
+    apiBaseUrl: '/api/v1',
+    status: 'OK'
+  });
+});
 app.use('/api/v1',apiLimiter);
 app.use('/api/v1/auth',require('./routes/auth.routes'));
 app.use('/api/v1/music',require('./routes/music.routes'));
