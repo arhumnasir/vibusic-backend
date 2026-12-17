@@ -9,25 +9,37 @@
 // }
 // module.exports = connectDB;
 
+
 const mongoose = require('mongoose');
 
+let connectionPromise = null;
+
 const connectDB = async () => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      return mongoose.connection;
-    }
-
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 15000,
-    });
-
-    console.log(`MongoDB Connected: ${conn.connection.host}`);
-
-    return conn.connection;
-  } catch (error) {
-    console.error('MongoDB Connection Error:', error.message);
-    throw error;
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
+
+  if (!process.env.MONGODB_URI) {
+    throw new Error('MONGODB_URI is missing from environment variables');
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 15000,
+      autoIndex: process.env.NODE_ENV !== 'production'
+    })
+    .then(() => {
+      console.log('MongoDB connected:', mongoose.connection.host);
+      return mongoose.connection;
+    })
+    .catch((error) => {
+      connectionPromise = null;
+      console.error('MongoDB connection failed:', error.message);
+      throw error;
+    });
+  }
+
+  return connectionPromise;
 };
 
 module.exports = connectDB;
